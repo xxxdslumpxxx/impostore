@@ -371,46 +371,8 @@ elBtnImpPlus.addEventListener('click', () => {
 
 // ==================== GAME DEALING & REVEAL ====================
 function pickImpostorSet(players, count) {
-  const playerSet = new Set(players);
-  const lastSet = new Set(state.lastImpostors);
-  const chosen = new Set();
-
-  // Keep only current players in the fair-rotation bag
-  let bag = state.impostorBag.filter((name) => playerSet.has(name));
-
-  // Helper to refill bag with all current players (shuffled)
-  function refillBag() {
-    bag = shuffleArray(players);
-  }
-
-  while (chosen.size < count) {
-    if (bag.length === 0) {
-      refillBag();
-    }
-
-    // Prefer someone from the bag who wasn't impostor in the previous round
-    let candidateIdx = bag.findIndex((name) => !chosen.has(name) && !lastSet.has(name));
-
-    // If the bag only contains previous impostors, check if we can refill first
-    if (candidateIdx === -1) {
-      const othersAvailable = players.filter((name) => !chosen.has(name) && !lastSet.has(name));
-      if (othersAvailable.length > 0) {
-        refillBag();
-        candidateIdx = bag.findIndex((name) => !chosen.has(name) && !lastSet.has(name));
-      } else {
-        candidateIdx = bag.findIndex((name) => !chosen.has(name));
-      }
-    }
-
-    if (candidateIdx === -1) break;
-    const [picked] = bag.splice(candidateIdx, 1);
-    chosen.add(picked);
-  }
-
-  state.impostorBag = bag;
-  state.lastImpostors = [...chosen];
-  persistActiveProfile();
-  return chosen;
+  const shuffled = shuffleArray(players);
+  return new Set(shuffled.slice(0, count));
 }
 
 function startNewRound() {
@@ -515,14 +477,7 @@ elBtnAbortReveal.addEventListener('click', () => {
 
 // ==================== INIZIO -> STARTER ROULETTE ====================
 elBtnInizio.addEventListener('click', () => {
-  const candidates = state.assignments
-    .map((a, i) => ({ name: a.name, i }))
-    .filter((x) => x.name !== state.lastStarter);
-  const pool = candidates.length > 0 ? candidates : state.assignments.map((a, i) => ({ name: a.name, i }));
-  const picked = pool[randomInt(pool.length)];
-  state.starterIndex = picked.i;
-  state.lastStarter = picked.name;
-  persistActiveProfile();
+  state.starterIndex = randomInt(state.assignments.length);
 
   elSolutionCard.classList.add('hidden');
   elPostGameActions.classList.add('hidden');

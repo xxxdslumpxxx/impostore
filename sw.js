@@ -1,4 +1,4 @@
-const CACHE_NAME = 'impostore-v4';
+const CACHE_NAME = 'impostore-v5';
 const ASSETS = [
   './',
   './index.html',
